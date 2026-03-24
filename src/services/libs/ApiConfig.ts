@@ -1,3 +1,3 @@
 export const API_URLS = {
-  Base: process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:5000",
+  Base: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
 };

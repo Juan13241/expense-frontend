@@ -1,5 +1,4 @@
 "use client";
-
 import { Stat } from "@/components/ui/Stats";
 import { SimpleBarChart } from "@/components/ui/SimpleChart";
 import { Card } from "@/components/ui/Card";
@@ -17,43 +16,81 @@ export default function DashboardPage() {
   const [expenses, setExpenses] = useState<IExpense[]>([]);
   const { addToast } = useToast();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [dashboardData, expensesData] = await Promise.all([
-          ExpenseService.getDashboardStats(),
-          ExpenseService.getAll({ from: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0] })
-        ]);
-        
-        setStats(dashboardData);
-        setExpenses(expensesData.slice(0, 5)); // Take last 5 for recent transactions
-      } catch (error) {
-        console.error("Failed to fetch dashboard data:", error);
-        addToast("Error al cargar los datos del dashboard", "error");
-      } finally {
-        setLoading(false);
-      }
-    };
+const fetchData = async () => {
+  try {
+    setLoading(true);
 
+    const dashboardData = await ExpenseService.getDashboardStats();
+
+    const expensesData = await ExpenseService.getAll();
+
+    setExpenses(
+       expensesData
+       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 5)
+    );
+
+    setStats(dashboardData);
+    setExpenses(expensesData.slice(0, 5));
+  } catch (error) {
+    console.error("Failed to fetch dashboard data:", error);
+  } finally {
+    setLoading(false);
+  }
+};
+
+useEffect(() => {
+  console.log("Dashboard mounted");
+  fetchData();
+
+  const handleRefresh = () => {
+    console.log("Refreshing dashboard...");
     fetchData();
-  }, [addToast]);
+  };
+
+  window.addEventListener("expense-created", handleRefresh);
+
+  return () => {
+    window.removeEventListener("expense-created", handleRefresh);
+  };
+}, []);
 
   const statsData = [
-    {
-      label: "Gasto Total (Mes)",
-      value: stats ? `$${stats.monthlyTotal.toFixed(2)}` : "$0.00",
-      icon: <Wallet className="w-6 h-6 text-primary" />,
-      change: "Este mes", 
-    },
-    // We can add more stats if the API provides them, for now just monthly total is confirmed
-  ];
+  {
+    label: "Gasto Total (Mes)",
+    value: `$${stats?.monthlyTotal?.toFixed(2) ?? "0.00"}`,
+    icon: <Wallet className="w-6 h-6 text-primary" />,
+    change: "Este mes",
+  },
+  {
+    label: "Número de gastos",
+    value: stats?.totalExpenses ?? 0,
+    icon: <DollarSign className="w-6 h-6 text-primary" />,
+    change: "Registros",
+  },
+  {
+    label: "Promedio por gasto",
+    value: `$${(
+      (stats?.monthlyTotal ?? 0) /
+      (stats?.totalExpenses || 1)
+    ).toFixed(2)}`,
+    icon: <TrendingUp className="w-6 h-6 text-green-500" />,
+    change: "Promedio",
+  },
+  {
+    label: "Categorías usadas",
+    value: stats?.byCategory?.length ?? 0,
+    icon: <TrendingDown className="w-6 h-6 text-purple-500" />,
+    change: "Activas",
+  },
+];
 
-  const chartData = stats?.byCategory.map((cat) => ({
+  const chartData =
+  stats?.byCategory?.map((cat) => ({
     label: cat.category,
     value: cat.total,
     color: "bg-primary",
-  })) || [];
+  })) ?? [];
 
   return (
     <div className="space-y-6">

@@ -12,7 +12,7 @@ export class ApiService {
       return response.data;
     } catch (error) {
       handleApiError(error);
-    }
+      throw error; }
   }
 
   static async post<T>(
@@ -25,6 +25,7 @@ export class ApiService {
       return response.data;
     } catch (error) {
       handleApiError(error);
+      throw error; 
     }
   }
 
@@ -38,6 +39,7 @@ export class ApiService {
       return response.data;
     } catch (error) {
       handleApiError(error);
+      throw error; 
     }
   }
 
@@ -51,6 +53,7 @@ export class ApiService {
       return response.data;
     } catch (error) {
       handleApiError(error);
+      throw error; 
     }
   }
 
@@ -63,6 +66,7 @@ export class ApiService {
       return response.data;
     } catch (error) {
       handleApiError(error);
+      throw error; 
     }
   }
 }

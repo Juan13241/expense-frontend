@@ -24,5 +24,6 @@ export interface ICategoryTotal {
 
 export interface IDashboardData {
   monthlyTotal: number;
+  totalExpenses: number;
   byCategory: ICategoryTotal[];
 }
